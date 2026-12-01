@@ -2,6 +2,8 @@
 
 Vidro líquido para interfaces web: cada peça flutuante é uma lente em bolha. O miolo mostra o que está atrás sem desvio e, do começo do bisel até a borda, a imagem estica para dentro da peça.
 
+**[Ver a demonstração](https://tiago-d-nina.github.io/liquid-glass/)**
+
 ![Peças de vidro sobre um gradiente em movimento](demo/capa.jpg)
 
 Três características separam este vidro de um painel translúcido comum:
@@ -14,11 +16,11 @@ São três arquivos, sem dependências e sem etapa de build.
 
 ## Ver funcionando
 
-Abra `index.html` no Chrome, no Edge ou em outro navegador baseado no Chromium. É a página de demonstração e a documentação completa: todas as peças, um painel para ajustar os números do efeito, as regras de desenho e as armadilhas.
+A demonstração está em https://tiago-d-nina.github.io/liquid-glass/. Abra no Chrome, no Edge ou em outro navegador baseado no Chromium. Ela é também a documentação completa: todas as peças, um painel para ajustar os números do efeito, as regras de desenho e as armadilhas.
 
-`exemplos/minimo.html` é o menor caso de uso: uma barra de vidro fixa sobre uma página que rola.
+O [exemplo mínimo](https://tiago-d-nina.github.io/liquid-glass/exemplos/minimo.html) é o menor caso de uso: uma barra de vidro fixa sobre uma página que rola.
 
-Os dois abrem direto do disco, com duplo clique. No Safari e no Firefox as peças aparecem como vidro fosco (veja [Suporte](#suporte-e-custo)).
+Para rodar na sua máquina, abra `index.html` ou `exemplos/minimo.html` direto do disco, com duplo clique. No Safari e no Firefox as peças aparecem como vidro fosco (veja [Suporte](#suporte-e-custo)).
 
 ## Usar em outra aplicação
 
