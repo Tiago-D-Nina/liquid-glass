@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass: exemplo mínimo</title>
+<link rel="stylesheet" href="../src/liquid-glass.css">
+<style>
+  /* Tudo aqui é da página de exemplo. O efeito vem dos três arquivos em ../src. */
+  body { margin: 0; background: #02050b; color: #e9eef8; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 110px 20px 80px; display: grid; gap: 18px; }
+  h1 { margin: 0 0 8px; font-size: 3rem; line-height: 1; }
+  article { padding: 22px; border-radius: 18px; background: #0d1e40; }
+  article:nth-child(odd) { background: #e6eeff; color: #0a1f3b; }
+  article h2 { margin: 0 0 6px; font-size: 1.3rem; }
+  article p { margin: 0; }
+
+  /* a barra: posição, tamanho e raio são por conta da peça; o vidro vem de .glass + data-vidro */
+  .barra { position: fixed; top: 12px; left: 0; right: 0; margin-inline: auto; width: max-content;
+           height: 54px; padding-inline: 6px; border-radius: 27px; display: flex; align-items: center; gap: 2px; }
+  .barra button { height: 42px; padding-inline: 14px; border: 0; background: none; color: #e9eef8; cursor: pointer;
+                  font: inherit; font-size: 0.9rem; text-shadow: 0 1px 3px rgba(2, 5, 11, 0.55); }
+</style>
+</head>
+<body>
+
+<nav class="barra glass gotas" data-vidro="barra" aria-label="Exemplo">
+  <button type="button" aria-current="true">Início</button>
+  <button type="button">Biblioteca</button>
+  <button type="button">Agenda</button>
+</nav>
+
+<main>
+  <h1>Role a página</h1>
+  <p>O conteúdo passa por baixo da barra e estica em direção às bordas dela. Passe o mouse e clique nos itens para ver as gotas.</p>
+  <article><h2>Bloco claro</h2><p>Formas claras e bordas retas são o que melhor mostra a refração.</p></article>
+  <article><h2>Bloco escuro</h2><p>O vidro escurece o fundo por multiplicação, então o que está atrás continua nítido.</p></article>
+  <article><h2>Bloco claro</h2><p>No miolo da peça a imagem passa sem desvio; a distorção fica no bisel.</p></article>
+  <article><h2>Bloco escuro</h2><p>A luz do bisel é um fio em cima e sombra embaixo. Não há contorno de 1px.</p></article>
+  <article><h2>Bloco claro</h2><p>Fora do Chromium, a barra aparece como vidro fosco.</p></article>
+  <article><h2>Bloco escuro</h2><p>O item ativo é chapado quando parado e vira vidro quando viaja.</p></article>
+  <article><h2>Bloco claro</h2><p>Continue rolando.</p></article>
+  <article><h2>Bloco escuro</h2><p>Fim.</p></article>
+</main>
+
+<script src="../src/liquid-glass.js"></script>
+<script src="../src/liquid-glass-gotas.js"></script>
+<script>
+  LiquidGlass.vidro();     // monta as peças
+  LiquidGlass.observa();   // acompanha mudanças de tamanho
+  Gotas.liga(document.querySelector(".barra"), { item: "button" });
+</script>
+</body>
+</html>

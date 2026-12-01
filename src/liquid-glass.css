@@ -1,0 +1,47 @@
+/* Liquid Glass — estilos de base.
+
+   Uma peça de vidro é qualquer elemento com a classe .glass e o atributo data-vidro="<preset>".
+   O elemento em si fica transparente; quem faz o efeito são duas camadas por baixo do conteúdo:
+     .lg       a lente (um <span> que o motor cria como filho): backdrop-filter com o mapa de deslocamento, a tinta e o véu de cor
+     ::after   a luz e a sombra do bisel (imagem calculada pelo motor, em --lg-luz) mais a sombra projetada
+
+   O que a peça precisa ter por conta própria: tamanho, border-radius e posição (fixed, absolute, sticky ou relative).
+   O que ela NÃO pode ter: overflow diferente de visible (o que rola vai num filho) e contorno de 1px. */
+
+.glass { background: transparent; border: 0; isolation: isolate; }
+/* padrão de especificidade zero: qualquer regra de posição da própria peça vence esta */
+:where(.glass) { position: relative; }
+
+/* Os valores de backdrop-filter abaixo são o fosco de reserva: valem até o motor rodar e nos navegadores que não refratam. */
+.lg {
+  position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: rgba(var(--lg-cor, 120, 160, 235), var(--lg-tint, 0.08));
+  -webkit-backdrop-filter: blur(12px) brightness(0.6) saturate(1.4); backdrop-filter: blur(12px) brightness(0.6) saturate(1.4);
+}
+.glass::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--lg-luz, none) 0 0 / 100% 100% no-repeat;
+  box-shadow: 0 22px 54px -18px rgba(0, 0, 0, 0.72), 0 9px 16px -9px rgba(0, 0, 0, 0.55);
+}
+
+/* Gotas: o bloco do item selecionado (.sel) e o bloco que acompanha o ponteiro (.paira). São peças de vidro criadas por Gotas.liga()
+   dentro de um container .gotas; a posição e o tamanho vêm do script, que também faz a gota escorrer de um item ao outro. */
+/* (com :where a especificidade é zero: uma regra de posição do próprio container ou de um item vence estas) */
+:where(.gotas) { position: relative; }
+/* os itens precisam estar posicionados para ficar por cima das gotas */
+:where(.gotas) > :where(:not(.gota):not(.lg)) { position: relative; }
+.gota { position: absolute; z-index: 0; left: 0; top: 0; pointer-events: none; transform-origin: 0 0; border-radius: var(--gota-raio, 21px); }
+.gota.glass::after { box-shadow: 0 7px 14px -8px rgba(0, 0, 0, 0.6); }
+.paira { visibility: hidden; }
+
+/* O selecionado, parado, é um bloco chapado e translúcido. Ele só vira vidro (.liq) enquanto escorre para outro item ou quando
+   o ponteiro está em cima dele; aí o preenchimento some e a lente aparece. */
+.sel::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+  box-shadow: inset 0 1px 1px -0.5px rgba(236, 243, 255, 0.2), inset 0 -2px 3px -1px rgba(0, 4, 14, 0.4), inset 0 0 14px rgba(160, 200, 255, 0.08), 0 8px 18px -10px rgba(0, 0, 0, 0.7);
+  transition: opacity 0.3s ease;
+}
+.sel .lg, .sel.glass::after { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
+.sel.liq::before { opacity: 0; transition: opacity 0.18s ease; }
+.sel.liq .lg, .sel.liq.glass::after { opacity: 1; visibility: visible; transition: opacity 0.18s ease; }

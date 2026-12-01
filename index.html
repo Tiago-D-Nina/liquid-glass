@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liquid Glass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..700;1,14..32,300..700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="src/liquid-glass.css">
+<link rel="stylesheet" href="demo/demo.css">
+</head>
+<body>
+<canvas id="fundo" aria-hidden="true"></canvas>
+
+<header class="chip l glass" data-vidro="barra">
+  <span class="marca"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M5.4 8.4a4.9 4.9 0 0 1 3-3"/></svg><b>LIQUID GLASS</b></span>
+</header>
+<nav class="dock glass gotas" id="dock" aria-label="Seções da página" data-vidro="barra">
+  <a href="#efeito">Efeito</a>
+  <a href="#anatomia">Anatomia</a>
+  <a href="#ajuste">Ajuste</a>
+  <a href="#componentes">Componentes</a>
+  <a href="#movimento">Movimento</a>
+  <a href="#regras">Regras</a>
+  <a href="#codigo">Código</a>
+</nav>
+<div class="chip r glass" data-vidro="barra">
+  <button type="button" class="troca" id="alterna" aria-pressed="true"><i aria-hidden="true"></i><span id="alterna-t">Refração ligada</span></button>
+</div>
+
+<main>
+
+<section id="efeito" class="hero">
+  <h1>Liquid Glass</h1>
+  <p class="lead">Cada peça flutuante é uma lente em bolha. O miolo mostra o que está atrás sem desvio e, do começo do bisel até a borda, a imagem estica para dentro da peça. Esta página mostra todas as peças funcionando e documenta como reproduzir o efeito em outra aplicação.</p>
+
+  <div class="palco alto" id="p-hero" data-cena>
+    <div class="d-chip e glass" data-vidro="barra"><span class="marca"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M5.4 8.4a4.9 4.9 0 0 1 3-3"/></svg><b>PRODUTO</b></span></div>
+    <div class="d-barra glass gotas" data-vidro="barra" data-gotas="h">
+      <button type="button" aria-current="true">Início</button>
+      <button type="button">Biblioteca</button>
+      <button type="button">Agenda</button>
+      <button type="button">Mais</button>
+      <span class="d-busca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>Buscar</span>
+    </div>
+    <div class="d-chip d glass" data-vidro="barra"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4"/></svg><span class="avatar" aria-hidden="true">LG</span></div>
+    <button type="button" class="d-lente glass" id="hero-lente" data-vidro="lupa" aria-label="Lente de vidro. Arraste, ou use as setas do teclado, para passar por cima do conteúdo."><span>arraste</span></button>
+  </div>
+  <p class="nota" id="aviso-fosco" hidden>Este navegador não aplica filtro SVG no fundo, então você está vendo a versão de reserva: vidro fosco, com a tinta e a luz do bisel. A refração aparece no Chrome, no Edge e nos outros navegadores baseados no Chromium.</p>
+
+  <ul class="tres">
+    <li><b>Refrata de verdade</b><span>Quem dobra a imagem é o navegador, com <code>backdrop-filter</code>. O que está atrás continua vivo: rola, anima, toca vídeo.</span></li>
+    <li><b>Transparente por inteiro</b><span>O vidro escurece o fundo por multiplicação. Nenhuma camada leitosa cobre o miolo.</span></li>
+    <li><b>Espessura sem contorno</b><span>O volume vem de um fio de luz no bisel de cima e de sombra no de baixo. Nenhuma linha de 1px em volta.</span></li>
+  </ul>
+  <p><button type="button" class="btn ghost sm" id="pausa" aria-pressed="false">Pausar o movimento das cenas</button></p>
+</section>
+
+<section id="anatomia">
+  <h2>Anatomia</h2>
+  <p class="lead">O elemento que recebe o vidro fica transparente. O efeito é feito por um filho que o motor cria, a lente (<code>.lg</code>), e por um pseudo-elemento, a luz do bisel (<code>::after</code>). O conteúdo da peça fica por cima dos dois.</p>
+
+  <ol class="camadas">
+    <li><figure><div class="amostra clara" id="am-mapa"></div><figcaption><b>Mapa de deslocamento</b>Imagem calculada para o tamanho exato da peça. O vermelho guarda o desvio horizontal e o verde, o vertical. No miolo ela é neutra; no bisel aponta para dentro, mais forte perto da borda.</figcaption></figure></li>
+    <li><figure><div class="amostra palco" data-cena><div class="d-pilula glass so-lente" data-vidro="barra"></div></div><figcaption><b>Lente</b>O mapa entra num filtro SVG usado em <code>backdrop-filter</code>. Depois vêm a tinta (<code>brightness</code>), a saturação e um véu de cor bem fino.</figcaption></figure></li>
+    <li><figure><div class="amostra media" id="am-luz"></div><figcaption><b>Luz do bisel</b>Outra imagem calculada, aqui ampliada três vezes no canto de cima: um fio de reflexo na beirada e sombra no lado oposto. Como muda ao longo da borda, dá espessura sem virar contorno.</figcaption></figure></li>
+    <li><figure><div class="amostra palco" data-cena><div class="d-pilula glass" data-vidro="barra">Peça pronta</div></div><figcaption><b>Peça pronta</b>As duas camadas, a sombra projetada e o conteúdo por cima, com uma sombra curta no texto.</figcaption></figure></li>
+  </ol>
+
+  <div class="duas">
+    <div class="bloco">
+      <h3>A conta da lente</h3>
+      <pre class="cod"><code>t      = distância até a borda ÷ largura do bisel
+desvio = fundura × bisel × (1 − t)^curva</code></pre>
+      <p><code>t</code> vale 0 na borda e 1 onde o bisel acaba. O desvio é sempre para dentro, perpendicular à borda; nos cantos ele segue a direção do arco.</p>
+      <p>Com <code>fundura × curva</code> acima de 1, a imagem chega a espelhar bem na beirada. Abaixo disso ela só estica.</p>
+      <p>Nada do que está ao lado da peça entra nela. Uma lente que amostra para fora puxa para dentro o título ou o card vizinho, e isso lê como defeito.</p>
+    </div>
+    <div class="bloco">
+      <h3>A cadeia do filtro</h3>
+      <ol class="cadeia">
+        <li>o que está atrás</li>
+        <li><code>feDisplacementMap</code><span>refração</span></li>
+        <li><code>feGaussianBlur</code><span>fosco</span></li>
+        <li><code>brightness()</code><span>tinta</span></li>
+        <li><code>saturate(1.4)</code></li>
+        <li>véu de cor</li>
+        <li>luz do bisel</li>
+        <li>conteúdo</li>
+      </ol>
+      <p>Uma passada de deslocamento e um desfoque por peça. É o que mantém o custo baixo.</p>
+      <p>O <code>backdrop-filter</code> fica no filho <code>.lg</code>, nunca no elemento da peça. Assim uma peça pode ter outra dentro, como as gotas dentro da barra.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ajuste">
+  <h2>Ajuste</h2>
+  <p class="lead">Cada tipo de peça tem um preset com oito números, mais dois opcionais. Mexa neles aqui, veja a peça mudar e copie o resultado.</p>
+
+  <div class="oficina">
+    <div class="palco centro" id="p-ajuste" data-cena="texto"><div class="d-teste glass" id="aj-peca" data-vidro="teste" data-forma="pilula"></div></div>
+    <div class="bloco">
+      <div class="grupo-b" id="aj-presets" role="group" aria-label="Partir de um preset"></div>
+      <div class="grupo-b" id="aj-formas" role="group" aria-label="Formato da peça de teste">
+        <button type="button" data-forma="pilula" aria-pressed="true">Pílula</button>
+        <button type="button" data-forma="painel" aria-pressed="false">Painel</button>
+        <button type="button" data-forma="circulo" aria-pressed="false">Círculo</button>
+      </div>
+      <div class="regs" id="aj-regs"></div>
+      <div class="perfil">
+        <svg id="aj-perfil" viewBox="0 0 240 96" role="img" aria-label="Perfil do desvio ao longo do bisel"></svg>
+        <p id="aj-leitura"></p>
+      </div>
+      <div class="saida"><pre class="cod"><code id="aj-codigo"></code></pre><button type="button" class="btn ghost sm" data-copia="aj-codigo">Copiar</button></div>
+    </div>
+  </div>
+
+  <h3>O que cada número faz</h3>
+  <div class="rola"><table class="tab">
+    <thead><tr><th>Número</th><th>O que faz</th><th>Em uso</th></tr></thead>
+    <tbody>
+      <tr><td><code>bw</code></td><td>Largura do bisel como fração do lado menor. Com 0.5 o bisel vai até o meio da peça: a bolha inteira.</td><td>0.5</td></tr>
+      <tr><td><code>bwpx</code></td><td>Largura do bisel em px. Quando existe, vale no lugar de <code>bw</code>. Para peças grandes, onde metade do lado seria bisel demais.</td><td>40 e 46</td></tr>
+      <tr><td><code>fundura</code></td><td>Quanto a borda desvia, em frações da largura do bisel. É o número para mexer se quiser mais ou menos bolha.</td><td>0.5 a 0.7</td></tr>
+      <tr><td><code>curva</code></td><td>Expoente do perfil. Maior concentra o desvio na beirada; 1 é uma rampa reta.</td><td>2</td></tr>
+      <tr><td><code>frost</code></td><td>Desfoque do que está atrás, em px. O mínimo é 0.6, só para alisar o serrilhado da refração. Alto apenas em peças com texto corrido por cima.</td><td>0.6 a 1.4; 16 na folha</td></tr>
+      <tr><td><code>ab</code></td><td>Dispersão de cor nas bordas. Custa duas passadas a mais de deslocamento. Sobre formas claras de contorno nítido, como texto branco, aparece mancha de cor; funciona bem sobre imagem, vídeo e gradiente.</td><td>0; 0.06 na lente</td></tr>
+      <tr><td><code>dye</code></td><td>Tinta: multiplica o brilho do fundo. Abaixo de 1 escurece; acima de 1 clareia, como nas gotas.</td><td>0.44 a 1.22</td></tr>
+      <tr><td><code>tint</code></td><td>Opacidade do véu de cor por cima da lente. A cor do véu vem da variável <code>--lg-cor</code>.</td><td>0.07 a 0.15</td></tr>
+      <tr><td><code>luz</code></td><td>Força da luz do bisel.</td><td>0.7 a 1</td></tr>
+      <tr><td><code>sat</code></td><td>Saturação do que está atrás. Opcional: sem ele vale 1.4. Com <code>sat: 1</code>, <code>dye: 1</code> e <code>tint: 0</code> o vidro fica limpo, sem cor própria, como a lente de arrastar do topo da página.</td><td>1.4</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Presets em uso</h3>
+  <div class="rola"><table class="tab" id="tab-presets"></table></div>
+</section>
+
+<section id="componentes">
+  <h2>Componentes</h2>
+  <p class="lead">Dez peças, seis presets. Todas usam a mesma marcação: a classe <code>glass</code> e o atributo <code>data-vidro</code> com o nome do preset.</p>
+
+  <div class="grade-c">
+    <article class="comp">
+      <div class="palco" data-cena>
+        <div class="d-barra glass gotas" data-vidro="barra" data-gotas="h">
+          <button type="button" aria-current="true">Início</button>
+          <button type="button">Biblioteca</button>
+          <button type="button">Agenda</button>
+          <span class="d-busca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>Buscar</span>
+        </div>
+      </div>
+      <div class="comp-t">
+        <header><h3>Barra</h3><code class="tag">barra</code></header>
+        <p>Navegação principal, fixa no topo. Altura 54, raio 27: uma pílula. É onde as gotas de seleção e de hover trabalham.</p>
+        <pre class="cod"><code>&lt;nav class="glass gotas" data-vidro="barra"&gt;…&lt;/nav&gt;</code></pre>
+      </div>
+    </article>
+
+    <article class="comp">
+      <div class="palco" data-cena>
+        <div class="d-chip e glass" data-vidro="barra"><span class="marca"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M5.4 8.4a4.9 4.9 0 0 1 3-3"/></svg><b>PRODUTO</b></span></div>
+        <div class="d-chip d glass" data-vidro="barra"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4"/></svg><span class="avatar" aria-hidden="true">LG</span></div>
+      </div>
+      <div class="comp-t">
+        <header><h3>Chip</h3><code class="tag">barra</code></header>
+        <p>Cápsula pequena para a marca, as notificações e a conta. Mesmo preset da barra, com altura 46 e raio 23.</p>
+        <pre class="cod"><code>&lt;div class="glass" data-vidro="barra"&gt;…&lt;/div&gt;</code></pre>
+      </div>
+    </article>
+
+    <article class="comp">
+      <div class="palco" data-cena>
+        <div class="d-trilho gotas" data-gotas="v">
+          <button type="button" aria-current="true"><span>Todas</span><small>49</small></button>
+          <button type="button"><span>Em andamento</span><small>3</small></button>
+          <button type="button"><span>Concluídas</span><small>12</small></button>
+          <button type="button"><span>Favoritas</span><small>5</small></button>
+          <button type="button"><span>Arquivadas</span><small>8</small></button>
+        </div>
+      </div>
+      <div class="comp-t">
+        <header><h3>Gotas</h3><code class="tag">gota</code><code class="tag">gota2</code></header>
+        <p>Duas peças: o bloco do item selecionado e o bloco que acompanha o ponteiro. Funcionam dentro de uma barra de vidro ou, como aqui, sobre um painel chapado. Passe o mouse e clique.</p>
+        <pre class="cod"><code>Gotas.liga(lista, { item: "button", vertical: true });</code></pre>
+      </div>
+    </article>
+
+    <article class="comp">
+      <div class="palco" data-cena>
+        <div class="d-barra glass" data-vidro="barra"><span class="d-busca larga"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>atendimento</span></div>
+        <div class="d-folha glass" id="demo-folha" data-vidro="folha"><div class="d-folha-in">
+          <p class="d-grupo">Resultados</p>
+          <div class="d-res"><i class="t0"></i><div><b>Atendimento no WhatsApp</b><small>Responde, qualifica e agenda</small></div></div>
+          <div class="d-res"><i class="t2"></i><div><b>Suporte nível 1</b><small>Resolve o que se repete</small></div></div>
+          <div class="d-res"><i class="t4"></i><div><b>Base de conhecimento</b><small>Respostas a partir dos seus documentos</small></div></div>
+        </div></div>
+      </div>
+      <div class="comp-t">
+        <header><h3>Folha</h3><code class="tag">folha</code><button type="button" class="btn ghost sm" data-rep="demo-folha">Abrir de novo</button></header>
+        <p>Abre embaixo da barra, para resultados de busca e menus longos. Usa fosco alto porque há texto corrido por cima. O que rola é o filho de dentro, nunca a própria peça.</p>
+        <pre class="cod"><code>&lt;div class="glass" data-vidro="folha"&gt;
+  &lt;div class="rolagem"&gt;…&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+    </article>
+
+    <article class="comp">
+      <div class="palco" data-cena>
+        <div class="d-veu" id="demo-veu"><div class="d-janela glass" data-vidro="folha" role="group" aria-label="Exemplo de janela de confirmação">
+          <h4>Confirmar inscrição</h4>
+          <p>Sessão em grupo, quinta às 17:00. Um crédito será descontado.</p>
+          <div class="d-acoes"><button type="button" class="btn ghost sm" data-fecha="demo-veu">Cancelar</button><button type="button" class="btn sm" data-fecha="demo-veu">Confirmar</button></div>
+        </div></div>
+      </div>
+      <div class="comp-t">
+        <header><h3>Janela</h3><code class="tag">folha</code><button type="button" class="btn ghost sm" data-rep="demo-veu">Abrir de novo</button></header>
+        <p>Confirmações e formulários curtos. O escurecimento de trás é cor de fundo translúcida no véu. Com <code>opacity</code> no véu, a lente deixaria de enxergar o que está atrás dele.</p>
+        <pre class="cod"><code>&lt;div class="veu"&gt;
+  &lt;div class="glass" data-vidro="folha" role="dialog"&gt;…&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+    </article>
+
+    <article class="comp">
+      <div class="palco" data-cena>
+        <div class="d-aviso glass" id="demo-aviso" data-vidro="barra" role="status">Link copiado</div>
+      </div>
+      <div class="comp-t">
+        <header><h3>Aviso</h3><code class="tag">barra</code><button type="button" class="btn ghost sm" data-rep="demo-aviso">Mostrar de novo</button></header>
+        <p>Confirmação curta que sobe do rodapé. Entra com <code>transform</code>, sem <code>opacity</code>. Como nasce escondido, a lente é montada na hora de mostrar.</p>
+        <pre class="cod"><code>aviso.hidden = false;
+LiquidGlass.lente(aviso);</code></pre>
+      </div>
+    </article>
+
+    <article class="comp">
+      <div class="palco" data-cena>
+        <div class="d-cartao glass" data-vidro="folha">
+          <h4>Novidades de maio</h4>
+          <p>Três fluxos novos na biblioteca e uma agenda que remarca sozinha.</p>
+        </div>
+      </div>
+      <div class="comp-t">
+        <header><h3>Cartão flutuante</h3><code class="tag">folha</code></header>
+        <p>Bloco de destaque solto sobre o conteúdo: um aviso de página, um convite, um resumo. Raio 28 e bisel fixo de 40px.</p>
+        <pre class="cod"><code>&lt;div class="glass" data-vidro="folha"&gt;…&lt;/div&gt;</code></pre>
+      </div>
+    </article>
+
+    <article class="comp">
+      <div class="palco" id="p-video" data-cena>
+        <button type="button" class="d-play glass" id="demo-play" data-vidro="lente" aria-pressed="true" aria-label="Tocar a cena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+      </div>
+      <div class="comp-t">
+        <header><h3>Botão redondo</h3><code class="tag">lente</code></header>
+        <p>Lente pequena sobre vídeo ou imagem, com 60 de diâmetro. É a única peça com dispersão de cor nas bordas, que custa duas passadas a mais de filtro. Aqui ela toca e pausa o gradiente de trás.</p>
+        <pre class="cod"><code>&lt;button class="glass" data-vidro="lente"&gt;…&lt;/button&gt;</code></pre>
+      </div>
+    </article>
+
+    <article class="comp">
+      <div class="palco" data-cena>
+        <div class="d-painel glass" data-vidro="painel">
+          <div class="d-linha"><span>Vendas</span><small>67</small></div>
+          <div class="d-linha"><span>Marketing</span><small>34</small></div>
+          <div class="d-linha"><span>Atendimento</span><small>19</small></div>
+          <div class="d-linha"><span>Pessoas</span><small>7</small></div>
+          <div class="d-linha"><span>Financeiro</span><small>6</small></div>
+        </div>
+      </div>
+      <div class="comp-t">
+        <header><h3>Painel</h3><code class="tag">painel</code></header>
+        <p>Coluna lateral ou bloco grande. O bisel tem largura fixa de 46px: se fosse metade do lado, como na barra, a peça inteira viraria borda.</p>
+        <pre class="cod"><code>&lt;aside class="glass" data-vidro="painel"&gt;…&lt;/aside&gt;</code></pre>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="movimento">
+  <h2>Movimento</h2>
+  <p class="lead">O bloco do item selecionado e o bloco de hover são lentes. Eles escorrem de um item ao outro: esticam até cobrir os dois, recolhem no destino e assentam. Clique e passe o mouse nos dois exemplos.</p>
+
+  <div class="duas">
+    <div class="palco medio" data-cena="texto">
+      <div class="d-barra glass gotas" data-vidro="barra" data-gotas="h">
+        <button type="button" aria-current="true">Resumo</button>
+        <button type="button">Clientes</button>
+        <button type="button">Pedidos</button>
+        <button type="button">Relatórios</button>
+      </div>
+    </div>
+    <div class="palco medio" data-cena>
+      <div class="d-trilho gotas" data-gotas="v">
+        <button type="button" aria-current="true"><span>Hoje</span><small>1</small></button>
+        <button type="button"><span>Amanhã</span><small>8</small></button>
+        <button type="button"><span>Quarta</span><small>7</small></button>
+        <button type="button"><span>Quinta</span><small>8</small></button>
+        <button type="button"><span>Sexta</span><small>8</small></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="duas">
+    <div class="bloco">
+      <h3>Estados</h3>
+      <div class="rola nu"><table class="tab">
+        <thead><tr><th>Situação</th><th>Bloco da seleção</th><th>Bloco de hover</th></tr></thead>
+        <tbody>
+          <tr><td>Parado</td><td>Chapado e translúcido, sem lente</td><td>Escondido</td></tr>
+          <tr><td>Ponteiro no item ativo</td><td>Vira vidro</td><td>Escondido</td></tr>
+          <tr><td>Ponteiro em outro item</td><td>Chapado</td><td>Nasce no item em 300 ms e escorre entre os itens</td></tr>
+          <tr><td>Troca de item</td><td>Vira vidro durante a viagem e volta ao chapado</td><td>Some em 200 ms</td></tr>
+        </tbody>
+      </table></div>
+      <p>O item ativo parado é chapado de propósito: é o desenho que os sistemas da Apple usam para o item selecionado. O vidro aparece quando há movimento ou intenção.</p>
+    </div>
+    <div class="bloco">
+      <h3>A viagem, em 560 ms</h3>
+      <ol class="tempo">
+        <li style="--parte: 40"><i></i><b>Estica</b><span>cobre a origem e o destino de uma vez, um pouco mais fina</span></li>
+        <li style="--parte: 38"><i></i><b>Recolhe</b><span>chega ao destino e passa um pouco do ponto</span></li>
+        <li style="--parte: 22"><i></i><b>Assenta</b><span>volta ao tamanho exato</span></li>
+      </ol>
+      <p>A posição e o tamanho finais são aplicados na hora; o caminho é feito só com <code>transform</code>. Assim a lente é calculada uma vez, no tamanho final, e estica junto com a animação.</p>
+      <p>Com "reduzir movimento" ligado no sistema, a gota troca de lugar sem animação.</p>
+    </div>
+  </div>
+</section>
+
+<section id="regras">
+  <h2>Regras</h2>
+  <p class="lead">O que separa este vidro de um painel translúcido comum. Cada regra veio de uma versão que foi construída, vista na tela e descartada.</p>
+
+  <div class="duas">
+    <figure class="par">
+      <div class="palco par-palco" data-cena>
+        <div class="par-lado"><div class="d-pilula glass x-contorno" data-vidro="barra">Contorno de 1px</div><span class="veredito nao">Evitar</span></div>
+        <div class="par-lado"><div class="d-pilula glass" data-vidro="barra">Luz do bisel</div><span class="veredito">Usar</span></div>
+      </div>
+      <figcaption><b>Sem contorno uniforme.</b> Uma linha de 1px em volta transforma a peça em moldura. A espessura vem da luz do bisel, que é mais forte em cima à esquerda, some nas laterais e vira sombra embaixo.</figcaption>
+    </figure>
+    <figure class="par">
+      <div class="palco par-palco" data-cena>
+        <div class="par-lado"><div class="d-pilula glass x-fosco" data-vidro="barra">Miolo leitoso</div><span class="veredito nao">Evitar</span></div>
+        <div class="par-lado"><div class="d-pilula glass" data-vidro="barra">Tinta que multiplica</div><span class="veredito">Usar</span></div>
+      </div>
+      <figcaption><b>Transparente por inteiro.</b> Camada leitosa e desfoque forte apagam o que passa por baixo. A tinta escurece por multiplicação, com <code>brightness</code>, e o fundo continua nítido.</figcaption>
+    </figure>
+  </div>
+
+  <dl class="regras">
+    <div><dt>A lente só distorce o que está embaixo dela</dt><dd>A amostragem é sempre para dentro. Buscar para fora traz para dentro da peça o que está ao lado, como um título ou a borda de um card.</dd></div>
+    <div><dt>A luz do bisel é um fio</dt><dd>Menos de 1px, a meia força. Uma faixa clara larga vira moldura e deixa o vidro grosseiro.</dd></div>
+    <div><dt>Nenhuma luz segue o ponteiro</dt><dd>O hover é a gota que escorre. Brilho acompanhando o mouse tira a sobriedade da peça.</dd></div>
+    <div><dt>Selecionado parado é chapado</dt><dd>O bloco do item ativo só vira vidro enquanto viaja ou com o ponteiro em cima.</dd></div>
+    <div><dt>Fosco alto só onde há leitura</dt><dd>Folha, janela e cartão usam <code>frost: 16</code> porque levam texto corrido. Barras, chips e gotas ficam entre 0.6 e 1.4.</dd></div>
+    <div><dt>O fundo da página fica discreto</dt><dd>O vidro precisa de algo para refratar, e o conteúdo que rola por baixo dá conta disso. Fundo chamativo disputa atenção com a peça.</dd></div>
+    <div><dt>Texto sobre vidro leva sombra curta</dt><dd><code>text-shadow: 0 1px 3px rgba(2, 5, 11, 0.55)</code> segura a leitura quando passa algo claro por baixo.</dd></div>
+  </dl>
+
+  <h3>Armadilhas técnicas</h3>
+  <dl class="regras">
+    <div><dt>Ancestral que corta o fundo</dt><dd><code>opacity</code> menor que 1, <code>filter</code>, <code>mask</code>, <code>clip-path</code>, <code>mix-blend-mode</code> ou <code>backdrop-filter</code> num ancestral fazem a lente enxergar só o que está dentro dele: o vidro fica vazio. Nas peças e nos ancestrais delas, anime apenas <code>transform</code>.</dd></div>
+    <div><dt>Ancestral com canto arredondado que recorta</dt><dd>Se um ancestral da peça tiver <code>overflow: hidden</code> com <code>border-radius</code> e houver algo animado por baixo dela (um <code>transform</code> em animação, por exemplo), o navegador deixa de aplicar o recorte da lente e aparece uma moldura retangular escura em volta da peça. Com canto reto ou com o conteúdo parado isso não acontece. Recorte o conteúdo num elemento irmão da peça, não num ancestral dela.</dd></div>
+    <div><dt>Peça que recorta o próprio conteúdo</dt><dd>A lente sangra alguns px para fora da peça, para o desfoque ter margem, e se recorta sozinha. Se o elemento tiver <code>overflow</code> diferente de <code>visible</code>, o motor cai no fosco simples. O que rola vai num filho.</dd></div>
+    <div><dt>Rolagem lateral perto da borda da tela</dt><dd>A lente sangra para fora da peça: poucos px nas barras, até 50px na folha, por causa do fosco alto. Uma peça encostada na borda da tela pode criar rolagem lateral. Corte com <code>overflow-x: clip</code> num invólucro de canto reto em volta do conteúdo.</dd></div>
+    <div><dt>Tamanho novo, mapa novo</dt><dd>O mapa vale para um tamanho exato e fica em cache. Mudou o tamanho, chame <code>lente(el)</code> de novo; o <code>observa()</code> faz isso sozinho. Nunca anime <code>width</code> ou <code>height</code> de uma peça, porque seria um filtro novo por quadro. Anime <code>transform: scale</code>.</dd></div>
+    <div><dt>Peça escondida mede zero</dt><dd>Com <code>hidden</code> ou <code>display: none</code> não há tamanho para calcular. Chame <code>lente(el)</code> logo depois de mostrar.</dd></div>
+    <div><dt>Contexto de empilhamento</dt><dd>A lente usa <code>z-index: -1</code> dentro da peça. O CSS de base cria o contexto com <code>isolation: isolate</code>; sem ele, a lente some atrás do fundo da página.</dd></div>
+    <div><dt>Itens por cima das gotas</dt><dd>As gotas são posicionadas, então os itens da navegação também precisam ser (<code>position: relative</code>) e vir depois delas no HTML. O CSS de base cuida disso dentro de <code>.gotas</code>.</dd></div>
+  </dl>
+</section>
+
+<section id="codigo">
+  <h2>Código</h2>
+  <p class="lead">Três arquivos, sem dependências: os estilos de base, o motor e as gotas. As gotas são opcionais.</p>
+
+  <ol class="passos">
+    <li><b>Inclua os arquivos.</b> <code>liquid-glass.css</code>, <code>liquid-glass.js</code> e, para seleção e hover, <code>liquid-glass-gotas.js</code>.</li>
+    <li><b>Marque as peças.</b> Classe <code>glass</code> e atributo <code>data-vidro</code> com o preset. A peça precisa de tamanho, <code>border-radius</code> e posição (<code>fixed</code>, <code>absolute</code>, <code>sticky</code> ou <code>relative</code>).</li>
+    <li><b>Ligue o motor.</b> <code>LiquidGlass.vidro()</code> depois que a tela estiver montada e <code>LiquidGlass.observa()</code> para acompanhar mudanças de tamanho.</li>
+    <li><b>Peças que aparecem depois.</b> Ao mostrar uma folha, uma janela ou um aviso, chame <code>LiquidGlass.lente(el)</code>.</li>
+    <li><b>Gotas.</b> <code>Gotas.liga(container, { item: "button" })</code> num container com a classe <code>gotas</code>. O item ativo é o que tem <code>aria-current</code>.</li>
+  </ol>
+
+  <h3>Exemplo mínimo</h3>
+  <div class="saida"><pre class="cod"><code id="cod-minimo">&lt;link rel="stylesheet" href="liquid-glass.css"&gt;
+
+&lt;nav class="barra glass gotas" data-vidro="barra"&gt;
+  &lt;button type="button" aria-current="true"&gt;Início&lt;/button&gt;
+  &lt;button type="button"&gt;Biblioteca&lt;/button&gt;
+  &lt;button type="button"&gt;Agenda&lt;/button&gt;
+&lt;/nav&gt;
+
+&lt;style&gt;
+  .barra { position: fixed; top: 12px; left: 0; right: 0; margin-inline: auto; width: max-content;
+           height: 54px; padding-inline: 6px; border-radius: 27px; display: flex; align-items: center; gap: 2px; }
+  .barra button { height: 42px; padding-inline: 14px; border: 0; background: none; color: #e9eef8;
+                  font: inherit; text-shadow: 0 1px 3px rgba(2, 5, 11, 0.55); }
+&lt;/style&gt;
+
+&lt;script src="liquid-glass.js"&gt;&lt;/script&gt;
+&lt;script src="liquid-glass-gotas.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  LiquidGlass.vidro();     // monta as peças
+  LiquidGlass.observa();   // acompanha mudanças de tamanho
+  Gotas.liga(document.querySelector(".barra"), { item: "button" });
+&lt;/script&gt;</code></pre><button type="button" class="btn ghost sm" data-copia="cod-minimo">Copiar</button></div>
+
+  <h3>Os arquivos</h3>
+  <details class="arq">
+    <summary><b>liquid-glass.css</b><span>a peça, a lente, a luz do bisel e as gotas</span></summary>
+    <div class="arq-c"><button type="button" class="btn ghost sm" data-copia="cod-css">Copiar</button><pre class="cod"><code id="cod-css">Carregando…</code></pre></div>
+  </details>
+  <details class="arq">
+    <summary><b>liquid-glass.js</b><span>o motor: presets, mapas e montagem da lente</span></summary>
+    <div class="arq-c"><button type="button" class="btn ghost sm" data-copia="cod-js">Copiar</button><pre class="cod"><code id="cod-js">Carregando…</code></pre></div>
+  </details>
+  <details class="arq">
+    <summary><b>liquid-glass-gotas.js</b><span>seleção e hover com a transição líquida</span></summary>
+    <div class="arq-c"><button type="button" class="btn ghost sm" data-copia="cod-gotas">Copiar</button><pre class="cod"><code id="cod-gotas">Carregando…</code></pre></div>
+  </details>
+
+  <h3>Em React</h3>
+  <p class="texto">O motor não depende de framework: só precisa do elemento já montado e medido. Um ponto de partida, que ainda não foi rodado dentro de uma aplicação React:</p>
+  <div class="saida"><pre class="cod"><code id="cod-react">import { useLayoutEffect, useRef } from "react";
+
+export function useVidro(preset = "barra") {
+  const ref = useRef(null);
+  useLayoutEffect(() =&gt; {
+    const el = ref.current;
+    if (!el) return;
+    LiquidGlass.lente(el);
+    const ro = new ResizeObserver(() =&gt; LiquidGlass.lente(el));
+    ro.observe(el);
+    return () =&gt; ro.disconnect();
+  }, [preset]);
+  return ref;
+}
+
+// Escreva a lente no JSX, como primeiro filho, para o motor não inserir um nó que o React não conhece:
+//
+// &lt;nav ref={useVidro("barra")} className="barra glass" data-vidro="barra"&gt;
+//   &lt;span className="lg" aria-hidden="true" /&gt;
+//   …
+// &lt;/nav&gt;</code></pre><button type="button" class="btn ghost sm" data-copia="cod-react">Copiar</button></div>
+
+  <h3>Suporte e custo</h3>
+  <div class="rola"><table class="tab">
+    <thead><tr><th>Navegador</th><th>O que aparece</th></tr></thead>
+    <tbody>
+      <tr><td>Chrome, Edge, Opera, Brave, Arc</td><td>Refração completa.</td></tr>
+      <tr><td>Safari e Firefox</td><td>Fosco de reserva: desfoque, tinta e luz do bisel. O motor decide sozinho.</td></tr>
+      <tr><td>Qualquer navegador no iPhone e no iPad</td><td>Fosco de reserva, porque todos usam o motor do Safari.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="texto">Medido rolando uma grade de cards num notebook com gráfico integrado (Radeon Vega 8): cerca de 35 quadros por segundo sem vidro e de 29 a 31 com a barra, dois chips e uma coluna lateral de vidro. Uma versão anterior, que misturava dois desfoques dentro do filtro para ter miolo fosco e borda nítida, caía para 15.</p>
+
+  <h3>Origem</h3>
+  <p class="texto">A ideia de tratar o vidro como óptica (tinta que multiplica o fundo em vez de cobrir, fosco mínimo, dispersão de cor nas bordas) vem do <a href="https://github.com/naughtyduk/liquidGL" target="_blank" rel="noopener">liquidGL</a>, de NaughtyDuk, distribuído sob licença MIT. O liquidGL refrata uma foto da página tirada por um rasterizador próprio em WebGL: ele pula elementos com <code>position: fixed</code> e não acompanha animação em CSS. Este motor troca a foto pelo <code>backdrop-filter</code> do navegador, amostra para dentro da peça e calcula a luz do bisel, que no liquidGL vem da refração de um entorno claro.</p>
+  <p class="texto">Os arquivos estão em <a href="https://github.com/Tiago-D-Nina/liquid-glass" target="_blank" rel="noopener">github.com/Tiago-D-Nina/liquid-glass</a>.</p>
+</section>
+
+</main>
+
+<script src="src/liquid-glass.js"></script>
+<script src="src/liquid-glass-gotas.js"></script>
+<script src="demo/demo.js"></script>
+</body>
+</html>
